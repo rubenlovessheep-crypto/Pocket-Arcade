@@ -150,12 +150,18 @@ h1{background:linear-gradient(90deg,var(--a),var(--b),var(--c),var(--a));backgro
 @keyframes flame{to{box-shadow:0 0 18px 4px var(--a);transform:scale(1.06)}}
 .xpf{position:fixed;left:50%;top:40%;font:700 2.4rem Fredoka;color:var(--b);text-shadow:0 3px 0 var(--ink);animation:xpup 1.4s ease-out forwards;z-index:10;pointer-events:none}
 @keyframes xpup{0%{transform:translate(-50%,0) scale(.4);opacity:0}20%{opacity:1;transform:translate(-50%,-20px) scale(1.3)}to{transform:translate(-50%,-130px) scale(1);opacity:0}}
+.tools{flex-wrap:wrap}
+.lbm{position:fixed;inset:0;background:rgba(0,0,0,.5);display:grid;place-items:center;z-index:20;padding:16px;animation:fade .2s}
+.lbc{padding:18px;width:min(100%,420px);max-height:90vh;overflow:auto;animation:pop2 .35s}
+.lbl{padding:0;list-style:none;margin:10px 0;font-weight:600}
+.lbl li{padding:6px 10px;border-radius:10px}.lbl li:nth-child(odd){background:var(--bg)}
+@keyframes fade{from{opacity:0}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation-duration:.01ms!important;animation-iteration-count:1!important}#fx{display:none}}
 </style></head><body>
 <div class="wrap">
 <div id="hub">
 <div class="top"><h1>Pocket<br>Arcade</h1>
-<div class="tools"><button class="dot" data-t="sheep" style="background:linear-gradient(135deg,#fff 50%,#4caf50 50%)" aria-label="Sheep theme"></button><button class="dot" data-t="purple" style="background:#9d4edd" aria-label="Purple theme"></button><button class="dot" data-t="candy" style="background:#ff5c8a" aria-label="Candy theme"></button><button class="dot" data-t="night" style="background:#14122b" aria-label="Night theme"></button><button class="dot" data-t="mint" style="background:#1fb58f" aria-label="Mint theme"></button><button class="dot" data-t="sunset" style="background:#ff9f1c" aria-label="Sunset theme"></button><button class="ib" id="snd" aria-label="Toggle sound">🔊</button></div></div>
+<div class="tools"><button class="dot" data-t="sheep" style="background:linear-gradient(135deg,#fff 50%,#4caf50 50%)" aria-label="Sheep theme"></button><button class="dot" data-t="purple" style="background:#9d4edd" aria-label="Purple theme"></button><button class="dot" data-t="candy" style="background:#ff5c8a" aria-label="Candy theme"></button><button class="dot" data-t="night" style="background:#14122b" aria-label="Night theme"></button><button class="dot" data-t="mint" style="background:#1fb58f" aria-label="Mint theme"></button><button class="dot" data-t="sunset" style="background:#ff9f1c" aria-label="Sunset theme"></button><button class="ib" id="lb">🏆 Leaderboard</button><button class="ib" id="snd" aria-label="Toggle sound">🔊</button></div></div>
 <div class="card lvl"><div>Level<br><b id="lv">1</b></div><div class="bar"><i id="xb"></i></div><div id="xt"></div></div>
 <div class="card lvl" id="dc"></div><div class="card lvl" id="df"><div>Difficulty<br><small>harder = more XP</small></div><div class="dfs" id="dfs"></div></div><h2>Games</h2><div class="grid" id="grid"></div>
 <button class="btn" id="rnd">Surprise me</button>
@@ -322,8 +328,27 @@ clean=g.start($('#body'),(score,msg,xp=3)=>{xp=Math.max(1,Math.round(xp*XM[dv()]
 $('#msg').textContent=msg+(nb?'. New best!':'')+' +'+xp+' XP'+(XM[dv()]!=1?' ('+DN[dv()]+', ×'+XM[dv()]+')':'');xpPop(xp);if(nb)burst();
 if(lvl(S.xp)>l0)setTimeout(()=>toast('Level '+lvl(S.xp)+' reached'),300);
 had().forEach((v,i)=>{if(v&&!before[i])setTimeout(()=>{toast('Trophy: '+TR[i][0]);burst()},900)});render()})}
+const SB_URL='https://xtqszffktuohtrqcidkq.supabase.co',SB_KEY='sb_publishable_960whUl7WCwGOdDY6Evidg_oZNFKtnL';
+const sbh={apikey:SB_KEY,'Content-Type':'application/json',...(SB_KEY.startsWith('sb_')?{}:{Authorization:'Bearer '+SB_KEY})};
+function lbOpen(){const m=H('div','lbm'),c=H('div','card lbc'),hd=H('div','ph','<h2>🏆 Leaderboard</h2>'),x=H('button','ib','Close'),sel=H('select','ti'),list=H('ol','lbl'),nm=H('input','ti'),sb=H('button','btn','Submit my best'),st=H('p','info');
+hd.append(x);c.append(hd,sel,list,nm,sb,st);m.append(c);document.body.append(m);
+[['xp','Total XP'],...Object.keys(G).map(k=>[k,G[k].e+' '+G[k].n])].forEach(([k,n])=>sel.append(new Option(n,k)));
+nm.placeholder='Your name';nm.maxLength=16;nm.value=S.name||'';
+const fm=(k,v)=>k=='xp'?v+' XP':G[k].fmt(v);
+const load=async()=>{list.innerHTML='';if(!SB_URL){st.textContent='Leaderboard is not set up yet.';return}
+st.textContent='Loading...';const k=sel.value,low=k!='xp'&&G[k].lower;
+try{const r=await fetch(`${SB_URL}/rest/v1/scores?game=eq.${encodeURIComponent(k)}&select=name,score&order=score.${low?'asc':'desc'}&limit=100`,{headers:sbh});if(!r.ok)throw new Error(r.status+' '+(await r.text()));const rows=await r.json(),seen=new Set(),top=[];
+for(const w of rows){const q=w.name.toLowerCase();if(seen.has(q))continue;seen.add(q);top.push(w);if(top.length==10)break}
+st.textContent=top.length?'':'No scores yet. Be the first!';
+top.forEach((w,i)=>{const li=H('li');li.textContent=(['🥇','🥈','🥉'][i]||(i+1)+'.')+' '+w.name+' - '+fm(k,w.score);li.style.animation='slide .3s backwards '+i*50+'ms';list.append(li)})}catch(e){st.textContent='Could not load scores: '+String(e.message||e).slice(0,220)}};
+sb.onclick=async()=>{if(!SB_URL)return;const k=sel.value,v=k=='xp'?S.xp:S.best[k],n=nm.value.trim().slice(0,16);
+if(!n){st.textContent='Type a name first.';return}if(!v){st.textContent='Play this game first.';return}
+S.name=n;save();sb.disabled=true;
+try{const r=await fetch(SB_URL+'/rest/v1/scores',{method:'POST',headers:{...sbh,Prefer:'return=minimal'},body:JSON.stringify({game:k,name:n,score:Math.round(v)})});if(!r.ok)throw new Error(r.status+' '+(await r.text()));beep(700);burst();await load();st.textContent='Submitted!'}catch(e){st.textContent='Could not submit: '+String(e.message||e).slice(0,220)}
+sb.disabled=false};
+sel.onchange=load;x.onclick=()=>m.remove();m.onclick=e=>{if(e.target==m)m.remove()};load()}
 function home(){clean();clean=()=>{};$('#panel').classList.remove('on');$('#hub').style.display='';render()}
-$('#back').onclick=home;$('#dfs').onclick=e=>{const b=e.target.closest('.df');if(!b)return;S.diff=+b.dataset.d;save();beep(300+S.diff*150);rdf()};$('#again').onclick=()=>open(cur);
+$('#back').onclick=home;$('#lb').onclick=lbOpen;$('#dfs').onclick=e=>{const b=e.target.closest('.df');if(!b)return;S.diff=+b.dataset.d;save();beep(300+S.diff*150);rdf()};$('#again').onclick=()=>open(cur);
 $('#rnd').onclick=()=>{const k=Object.keys(G);open(k[Math.random()*k.length|0])};
 $('#snd').onclick=()=>{S.snd=S.snd?0:1;save();render()};
 $('#rst').onclick=()=>{if(confirm('Erase all scores, XP and trophies?')){S={xp:0,best:{},plays:{},theme:S.theme,snd:S.snd,diff:S.diff};save();render()}};
