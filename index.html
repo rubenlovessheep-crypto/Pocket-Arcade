@@ -151,6 +151,10 @@ h1{background:linear-gradient(90deg,var(--a),var(--b),var(--c),var(--a));backgro
 .xpf{position:fixed;left:50%;top:40%;font:700 2.4rem Fredoka;color:var(--b);text-shadow:0 3px 0 var(--ink);animation:xpup 1.4s ease-out forwards;z-index:10;pointer-events:none}
 @keyframes xpup{0%{transform:translate(-50%,0) scale(.4);opacity:0}20%{opacity:1;transform:translate(-50%,-20px) scale(1.3)}to{transform:translate(-50%,-130px) scale(1);opacity:0}}
 .tools{flex-wrap:wrap}
+.sv{position:fixed;top:calc(12px + env(safe-area-inset-top,0px));right:14px;font-size:1.8rem;opacity:0;transition:opacity .25s;z-index:15;pointer-events:none}
+.sv.on{opacity:1;animation:svb .45s ease-in-out infinite alternate}
+.sv.ok,.sv.err{opacity:1;animation:pop2 .35s}
+@keyframes svb{to{transform:translateY(5px) scale(1.12)}}
 .lbm{position:fixed;inset:0;background:rgba(0,0,0,.5);display:grid;place-items:center;z-index:20;padding:16px;animation:fade .2s}
 .lbc{padding:18px;width:min(100%,420px);max-height:90vh;overflow:auto;animation:pop2 .35s}
 .lbl{padding:0;list-style:none;margin:10px 0;font-weight:600}
@@ -325,16 +329,22 @@ $('#tr').innerHTML=TR.map((t,i)=>`<span class="${t[1](S)?'on':''}">${t[0]}</span
 let cur,clean=()=>{};
 function open(id){clean();cur=id;const g=G[id];$('#hub').style.display='none';$('#panel').classList.add('on');$('#pt').textContent=g.e+' '+g.n;$('#body').innerHTML='';$('#msg').textContent='';scrollTo(0,0);
 clean=g.start($('#body'),(score,msg,xp=3)=>{xp=Math.max(1,Math.round(xp*XM[dv()]));const before=had(),p=S.best[id],nb=score!=null&&(p==null||(g.lower?score<p:score>p));S.plays[id]=(S.plays[id]||0)+1;if(nb)S.best[id]=score;const l0=lvl(S.xp);S.xp+=xp;if(dv()==3)S.imp=1;if(id==daily()&&S.dd!=today()){S.dd=today();S.xp+=25;setTimeout(()=>toast('Daily challenge done! +25 XP'),1600)}save();
-$('#msg').textContent=msg+(nb?'. New best!':'')+' +'+xp+' XP'+(XM[dv()]!=1?' ('+DN[dv()]+', ×'+XM[dv()]+')':'');xpPop(xp);if(nb)burst();
+$('#msg').textContent=msg+(nb?'. New best!':'')+' +'+xp+' XP'+(XM[dv()]!=1?' ('+DN[dv()]+', ×'+XM[dv()]+')':'');xpPop(xp);if(nb)burst();qs(id,nb);
 if(lvl(S.xp)>l0)setTimeout(()=>toast('Level '+lvl(S.xp)+' reached'),300);
 had().forEach((v,i)=>{if(v&&!before[i])setTimeout(()=>{toast('Trophy: '+TR[i][0]);burst()},900)});render()})}
 const SB_URL='https://xtqszffktuohtrqcidkq.supabase.co',SB_KEY='sb_publishable_960whUl7WCwGOdDY6Evidg_oZNFKtnL';
 const sbh={apikey:SB_KEY,'Content-Type':'application/json',...(SB_KEY.startsWith('sb_')?{}:{Authorization:'Bearer '+SB_KEY})};
+const sv=H('div','sv','💾'),pend=new Set();let qt;sv.setAttribute('aria-live','polite');document.body.append(sv);
+function qs(id,nb){if(!S.name||!SB_URL)return;pend.add('xp');if(nb)pend.add(id);clearTimeout(qt);qt=setTimeout(flush,2000)}
+async function flush(){const rows=[...pend].map(k=>({game:k,name:S.name,score:Math.round(k=='xp'?S.xp:S.best[k])})).filter(w=>w.score>0);pend.clear();if(!rows.length)return;
+sv.className='sv on';sv.textContent='💾';let ok=0;
+try{const r=await fetch(SB_URL+'/rest/v1/scores',{method:'POST',headers:{...sbh,Prefer:'return=minimal'},body:JSON.stringify(rows)});ok=r.ok}catch(e){}
+await new Promise(z=>setTimeout(z,800));sv.className='sv '+(ok?'ok':'err');sv.textContent=ok?'💾✔️':'💾⚠️';setTimeout(()=>sv.className='sv',1600)}
 function lbOpen(){const m=H('div','lbm'),c=H('div','card lbc'),hd=H('div','ph','<h2>🏆 Leaderboard</h2>'),x=H('button','ib','Close'),sel=H('select','ti'),list=H('ol','lbl'),nm=H('input','ti'),sb=H('button','btn','Submit my best'),st=H('p','info');
 hd.append(x);c.append(hd,sel,list,nm,sb,st);m.append(c);document.body.append(m);
-[['xp','Total XP'],...Object.keys(G).map(k=>[k,G[k].e+' '+G[k].n])].forEach(([k,n])=>sel.append(new Option(n,k)));
-nm.placeholder='Your name';nm.maxLength=16;nm.value=S.name||'';
-const fm=(k,v)=>k=='xp'?v+' XP':G[k].fmt(v);
+[['xp','⭐ Levels & XP'],...Object.keys(G).map(k=>[k,G[k].e+' '+G[k].n])].forEach(([k,n])=>sel.append(new Option(n,k)));
+nm.placeholder='Your name (turns on auto-save)';nm.maxLength=16;nm.value=S.name||'';
+const fm=(k,v)=>k=='xp'?'Lv '+lvl(v)+' · '+v+' XP':G[k].fmt(v);
 const load=async()=>{list.innerHTML='';if(!SB_URL){st.textContent='Leaderboard is not set up yet.';return}
 st.textContent='Loading...';const k=sel.value,low=k!='xp'&&G[k].lower;
 try{const r=await fetch(`${SB_URL}/rest/v1/scores?game=eq.${encodeURIComponent(k)}&select=name,score&order=score.${low?'asc':'desc'}&limit=100`,{headers:sbh});if(!r.ok)throw new Error(r.status+' '+(await r.text()));const rows=await r.json(),seen=new Set(),top=[];
