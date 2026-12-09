@@ -6,6 +6,12 @@
 <style>
 :root{--bg:#f6f0ff;--card:#fff;--ink:#2b2250;--a:#ff5c8a;--b:#ffc23c;--c:#3ccfb4;--d:#6c5ce7;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 :root[data-theme=night]{--bg:#14122b;--card:#201d40;--ink:#f1edff;--a:#ff6b9a;--b:#ffd166;--c:#4de0c4;--d:#9d8cff;color-scheme:dark}
+:root[data-theme=chk-magenta]{--k:#ff00ff;--a:#ff00ff;--b:#ff8cff;--c:#a000a0;--d:#d9d9d9}
+:root[data-theme=chk-green]{--k:#19e63c;--a:#19e63c;--b:#9bff9b;--c:#0b8a24;--d:#d9d9d9}
+:root[data-theme=chk-blue]{--k:#2f7bff;--a:#2f7bff;--b:#8cc0ff;--c:#1747a6;--d:#d9d9d9}
+:root[data-theme=chk-red]{--k:#ff2a2a;--a:#ff2a2a;--b:#ff9a9a;--c:#a01212;--d:#d9d9d9}
+:root[data-theme=chk-orange]{--k:#ff8a00;--a:#ff8a00;--b:#ffc27a;--c:#a85500;--d:#d9d9d9}
+:root[data-theme^='chk-']{--bg:#0a0a0a;--card:#161616;--ink:#fff;color-scheme:dark}
 :root[data-theme=sheep]{--bg:#f3f8ee;--card:#fff;--ink:#1f3d2b;--a:#3f9e5a;--b:#a8dc7c;--c:#5fbf7a;--d:#2f7d4f;color-scheme:light}
 :root[data-theme=purple]{--bg:#1a0b2e;--card:#2a1450;--ink:#ecdcff;--a:#ff5ccf;--b:#c77dff;--c:#7b5cff;--d:#9d4edd;color-scheme:dark}
 :root[data-theme=mint]{--bg:#e9f8ef;--card:#fff;--ink:#12372a;--a:#ff7a59;--b:#f7c948;--c:#1fb58f;--d:#3b82f6}
@@ -151,6 +157,11 @@ h1{background:linear-gradient(90deg,var(--a),var(--b),var(--c),var(--a));backgro
 .xpf{position:fixed;left:50%;top:40%;font:700 2.4rem Fredoka;color:var(--b);text-shadow:0 3px 0 var(--ink);animation:xpup 1.4s ease-out forwards;z-index:10;pointer-events:none}
 @keyframes xpup{0%{transform:translate(-50%,0) scale(.4);opacity:0}20%{opacity:1;transform:translate(-50%,-20px) scale(1.3)}to{transform:translate(-50%,-130px) scale(1);opacity:0}}
 .tools{flex-wrap:wrap}
+:root[data-theme^='chk-'] body{background:repeating-conic-gradient(#000 0 25%,var(--k) 0 50%) 0 0/72px 72px;animation:chk 8s linear infinite}
+@keyframes chk{to{background-position:72px 72px}}
+:root[data-theme^='chk-'] .wrap{background:rgba(8,8,8,.88);border:3px solid var(--k);border-radius:24px;padding:20px 18px 40px;margin:16px auto}
+:root[data-theme^='chk-'] h1{background:none;color:#fff;text-shadow:4px 4px 0 var(--k);animation:drop .8s cubic-bezier(.3,1.5,.5,1) backwards}
+.fl{color:var(--k,inherit)}
 .sv{position:fixed;top:calc(12px + env(safe-area-inset-top,0px));right:14px;font-size:1.8rem;opacity:0;transition:opacity .25s;z-index:15;pointer-events:none}
 .sv.on{opacity:1;animation:svb .45s ease-in-out infinite alternate}
 .sv.ok,.sv.err{opacity:1;animation:pop2 .35s}
@@ -166,7 +177,7 @@ h1{background:linear-gradient(90deg,var(--a),var(--b),var(--c),var(--a));backgro
 <div class="wrap">
 <div id="hub">
 <div class="top"><h1>Pocket<br>Arcade</h1>
-<div class="tools"><button class="dot" data-t="sheep" style="background:linear-gradient(135deg,#fff 50%,#4caf50 50%)" aria-label="Sheep theme"></button><button class="dot" data-t="purple" style="background:#9d4edd" aria-label="Purple theme"></button><button class="dot" data-t="candy" style="background:#ff5c8a" aria-label="Candy theme"></button><button class="dot" data-t="night" style="background:#14122b" aria-label="Night theme"></button><button class="dot" data-t="mint" style="background:#1fb58f" aria-label="Mint theme"></button><button class="dot" data-t="sunset" style="background:#ff9f1c" aria-label="Sunset theme"></button><button class="ib" id="lb">🏆 Leaderboard</button><button class="ib" id="snd" aria-label="Toggle sound">🔊</button></div></div>
+<div class="tools"><button class="dot" data-t="sheep" style="background:linear-gradient(135deg,#fff 50%,#4caf50 50%)" aria-label="Sheep theme"></button><button class="dot" data-t="purple" style="background:#9d4edd" aria-label="Purple theme"></button><button class="dot" data-t="candy" style="background:#ff5c8a" aria-label="Candy theme"></button><button class="dot" data-t="night" style="background:#14122b" aria-label="Night theme"></button><button class="dot" data-t="mint" style="background:#1fb58f" aria-label="Mint theme"></button><button class="dot" data-t="sunset" style="background:#ff9f1c" aria-label="Sunset theme"></button><button class="dot" data-t="chk-magenta" style="background:repeating-conic-gradient(#000 0 25%,#ff00ff 0 50%) 0 0/12px 12px" aria-label="magenta checker theme"></button><button class="dot" data-t="chk-green" style="background:repeating-conic-gradient(#000 0 25%,#19e63c 0 50%) 0 0/12px 12px" aria-label="green checker theme"></button><button class="dot" data-t="chk-blue" style="background:repeating-conic-gradient(#000 0 25%,#2f7bff 0 50%) 0 0/12px 12px" aria-label="blue checker theme"></button><button class="dot" data-t="chk-red" style="background:repeating-conic-gradient(#000 0 25%,#ff2a2a 0 50%) 0 0/12px 12px" aria-label="red checker theme"></button><button class="dot" data-t="chk-orange" style="background:repeating-conic-gradient(#000 0 25%,#ff8a00 0 50%) 0 0/12px 12px" aria-label="orange checker theme"></button><button class="ib" id="lb">🏆 Leaderboard</button><button class="ib" id="snd" aria-label="Toggle sound">🔊</button></div></div>
 <div class="card lvl"><div>Level<br><b id="lv">1</b></div><div class="bar"><i id="xb"></i></div><div id="xt"></div></div>
 <div class="card lvl" id="dc"></div><div class="card lvl" id="df"><div>Difficulty<br><small>harder = more XP</small></div><div class="dfs" id="dfs"></div></div><h2>Games</h2><div class="grid" id="grid"></div>
 <button class="btn" id="rnd">Surprise me</button>
@@ -376,5 +387,5 @@ const th=t=>{document.documentElement.dataset.theme=t;S.theme=t;save();fxr()};
 document.querySelectorAll('.dot').forEach(d=>d.onclick=()=>th(d.dataset.t));
 th(S.theme||'sheep');
 render();
-function fxr(){let f=$('#fx');if(!f){f=H('div');f.id='fx';document.body.prepend(f)}f.innerHTML='';const E=document.documentElement.dataset.theme=='sheep'?['🐑','🌿','☁️','🍀','🌱','🐑']:['💜','✨','⭐','🔮','🌙','💫'];for(let k=0;k<16;k++){const s=H('span','fl',E[k%6]);s.style.cssText=`left:${Math.random()*100}%;font-size:${14+Math.random()*22}px;animation-duration:${12+Math.random()*14}s;animation-delay:-${Math.random()*20}s`;f.append(s)}}
+function fxr(){let f=$('#fx');if(!f){f=H('div');f.id='fx';document.body.prepend(f)}f.innerHTML='';const T=document.documentElement.dataset.theme,E=T=='sheep'?['🐑','🌿','☁️','🍀','🌱','🐑']:T.startsWith('chk-')?['■','▪','◼','■','▪','◼']:['💜','✨','⭐','🔮','🌙','💫'];for(let k=0;k<16;k++){const s=H('span','fl',E[k%6]);s.style.cssText=`left:${Math.random()*100}%;font-size:${14+Math.random()*22}px;animation-duration:${12+Math.random()*14}s;animation-delay:-${Math.random()*20}s`;f.append(s)}}
 </script></body></html>
